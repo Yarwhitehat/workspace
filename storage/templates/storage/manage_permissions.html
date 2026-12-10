@@ -1,0 +1,27 @@
+{%extends 'base.html' %}
+
+{% block title %}Manage Permissions{% endblock %}
+
+{% block content %}
+  <h1>Manage Permissions for {{ key_value.key }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save Permissions</button>
+  </form>
+  <h1>Current Permissions</h1>
+  {% if permissions %}
+    <ul>
+      {% for permission in permissions %}
+        <li>{{ permission.user.username }} - View: {{ permission.can_view }} - Edit: {{ permission.can_edit }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No permissions set for this key-value pair.</p>
+  {% endif %}
+  <a href="{% url 'detail' pk=key_value.pk %}">Back to Detail</a>
+{% endblock %}
+
+
+
+
