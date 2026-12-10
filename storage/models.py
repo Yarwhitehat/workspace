@@ -2,36 +2,36 @@ from django.contrib.auth.models import User
 from django.db import models
 
 # Create your models here.
-class KeyValue (models.Model):
-    key = models.CharField(max_length=255)
-    value = models.TextField()
 
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='key_values', default=1)
+class File(models.Model):
+    file = models.FileField(upload_to='files/%Y/%m/%d/')
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='files', default=1)
     is_public = models.BooleanField(default=False)
-
-    class Meta:
-        constraints = [ models.UniqueConstraint(fields=['key', 'owner'], name='unique_key_owner') ]
-
-
-
-
+    is_free_download = models.BooleanField(default=False)
+    description = models.TextField(blank=True, default='')
+    updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    original_file_name = models.CharField(max_length=255)
+
 
     def __str__(self):
-        return f"{self.key}: {self.value}"
+        return f"{self.file.name}"
 
-
-class KeyValuePermissions(models.Model):
-    key_value = models.ForeignKey(KeyValue, on_delete=models.CASCADE, related_name='permissions')
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='key_value_permissions')
+class FilePermissions(models.Model):
+    file = models.ForeignKey(File, on_delete=models.CASCADE, related_name='permissions')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='file_permissions')
     can_edit = models.BooleanField(default=False)
     can_view = models.BooleanField(default=True)
     can_delete = models.BooleanField(default=False)
+    can_download = models.BooleanField(default=False)
+    
+
     
     class Meta:
-        constraints = [ models.UniqueConstraint(fields=['key_value', 'user'], name='unique_key_value_user') ]
+        constraints = [ models.UniqueConstraint(fields=['file', 'user'], name='unique_file_user') ]
 
     def __str__(self):
-        return f"Permissions for {self.user.username} on {self.key_value.key}"
+        return f"Permissions for {self.user.username} on {self.file.file.name}"
 
+    
     

@@ -8,18 +8,20 @@
         <button type="submit">Search</button>
     </form>
     <h1>Key-Value Store</h1>
-    {% if key_values %}
+    {% if files %}
         <ul>
-            {% for key_value in key_values %}
-                <li><a href="{% url 'detail' pk=key_value.pk %}">{{ key_value.key }}: {{ key_value.value }}</a></li>
+            {% for file in files %}
+                <li><a href="{% url 'detail' pk=file.pk %}">{{ file.original_file_name }}</a></li>
             {% endfor %}
         </ul>
     {% else %}
-        <p>No key-value pairs found.</p>
+        <p>No files found.</p>
     {% endif %}
-    <form method="post">
+    <form method="post" enctype="multipart/form-data" %>
         {% csrf_token %} 
         {{ form.as_p }}
+
+        
 
 
         <button type="submit">Add</button>
@@ -34,6 +36,8 @@
 </form>
 
 {% endblock %}
+
+
 
 
 

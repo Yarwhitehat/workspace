@@ -4,27 +4,27 @@
 
 <h1>Key-Value Detail</h1>
 
-{% if key_value %}
-    <p><strong>Key:</strong> {{ key_value.key }}</p>
-    <p><strong>Value:</strong> {{ key_value.value }}</p>
-    <p><strong>Owner:</strong> {{ key_value.owner.username }}</p>
-    <p><strong>Created At:</strong> {{ key_value.created_at }}</p>
-    <p><strong>Updated At:</strong> {{ key_value.updated_at }}</p>
-    <p><strong>Is Public:</strong> {{ key_value.is_public }}</p>
+{% if file %}
+    <p><strong>FileName:</strong> {{ file.original_file_name }}</p>
+    <p><strong>Description:</strong> {{ file.description }}</p>
+    <p><strong>Owner:</strong> {{ file.owner.username }}</p>
+    <p><strong>Created At:</strong> {{ file.created_at }}</p>
+    <p><strong>Updated At:</strong> {{ file.updated_at }}</p>
+    <p><strong>Is Public:</strong> {{ file.is_public }}</p>
 
     {% if user_can_edit %}
-        <a href="{% url 'edit' pk=key_value.pk %}">Edit</a>
+        <a href="{% url 'edit' pk=file.pk %}">Edit</a>
         
     {% endif %}
 {% else %}
     <p>No key-value pair found.</p>
 {% endif %}
-{%if request.user == key_value.owner %}
-    <a href="{% url 'manage_permissions' pk=key_value.pk %}">Manage Permissions</a>
+{%if request.user == file.owner %}
+    <a href="{% url 'manage_permissions' pk=file.pk %}">Manage Permissions</a>
 {% endif %}
 {% if user_can_delete %} 
     
-<form method="post" action="{% url 'delete' pk=key_value.pk %}"onsubmit="return confirm('Are you sure you want to delete this key-value pair?')">
+<form method="post" action="{% url 'delete' pk=file.pk %}"onsubmit="return confirm('Are you sure you want to delete this file?')">
     {% csrf_token %}
     <button type="submit">Delete</button>
 </form>
