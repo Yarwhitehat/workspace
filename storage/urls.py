@@ -7,7 +7,9 @@ urlpatterns = [
     path('edit/<int:pk>/', views.edit, name='edit'),
     path('manage_permissions/<int:pk>/', views.manage_permissions, name='manage_permissions'),
     path('delete/<int:pk>/', views.delete, name='delete'),
-    
+    path('view/<int:pk>/', views.view_file, name='view_file'),
+    path('download/<int:pk>/', views.download_file, name='download_file'),
+
     ]
 
 

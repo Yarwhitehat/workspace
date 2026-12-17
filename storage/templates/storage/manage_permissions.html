@@ -3,7 +3,7 @@
 {% block title %}Manage Permissions{% endblock %}
 
 {% block content %}
-  <h1>Manage Permissions for {{ key_value.key }}</h1>
+  <h1>Manage Permissions for {{ file.display_file_name }}</h1>
   <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
@@ -13,13 +13,13 @@
   {% if permissions %}
     <ul>
       {% for permission in permissions %}
-        <li>{{ permission.user.username }} - View: {{ permission.can_view }} - Edit: {{ permission.can_edit }}</li>
+        <li>{{ permission.user.username }} - View: {{ permission.can_view }} - Edit: {{ permission.can_edit }} - Delete: {{ permission.can_delete }} - Download: {{ permission.can_download }}</li>
       {% endfor %}
     </ul>
   {% else %}
     <p>No permissions set for this key-value pair.</p>
   {% endif %}
-  <a href="{% url 'detail' pk=key_value.pk %}">Back to Detail</a>
+  <a href="{% url 'detail' pk=file.pk %}">Back to Detail</a>
 {% endblock %}
 
 

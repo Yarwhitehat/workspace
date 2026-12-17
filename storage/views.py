@@ -1,11 +1,13 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from storage.models import File, FilePermissions
-from storage.forms import FileForm, FilePermissionsForm
+from storage.forms import EditFileForm, FileForm, FilePermissionsForm
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponseForbidden
+from django.http import FileResponse, HttpResponseForbidden, HttpResponse, response
 from django.db.models import Q, Exists, OuterRef
 from storage.permissions import user_can_delete, user_can_download, user_can_view, user_can_edit
 from django.views.decorators.http import require_POST
+import mimetypes
+
 
 @login_required
 # Create your views here.
@@ -29,6 +31,7 @@ def index(request):
             file = form.save(commit=False)
             file.owner = request.user
             file.original_file_name = request.FILES['file'].name
+            file.display_file_name = request.FILES['file'].name
             file.save()
             return redirect('index') 
 
@@ -55,6 +58,44 @@ def detail(request, pk):
     }
     return render(request, 'storage/detail.html', context)
 
+
+
+def view_file(request, pk):
+    file = get_object_or_404(File, pk=pk)
+    if not user_can_view(request.user, file):
+        return HttpResponseForbidden("You do not have permission to view this file.")
+    content_type, _ = mimetypes.guess_type(file.original_file_name)
+    allowed_types = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/jpg', 'application/pdf']
+    if content_type not in allowed_types:
+        return HttpResponse("this type is not valid", status=415)
+    try:
+        file_handle = file.file.open('rb')
+    except FileNotFoundError:
+        return HttpResponse("File not found", status=404)
+    response = FileResponse(file_handle, content_type=content_type, as_attachment=False, filename=file.original_file_name)
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Content-Security-Policy'] = "sandbox"
+    response['Cache-Control'] = "private,no-store"
+    return response
+
+def download_file(request, pk):
+    file = get_object_or_404(File, pk=pk)
+    if not user_can_download(request.user, file):
+        return HttpResponseForbidden("You do not have permission to download this file.")
+    
+    content_type, _ = mimetypes.guess_type(file.original_file_name)
+    allowed_types = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/jpg', 'application/pdf']
+    if content_type not in allowed_types:
+        return HttpResponse("this type is not valid", status=415)
+    try:
+        file_handle = file.file.open('rb')
+    except FileNotFoundError:
+        return HttpResponse("File not found", status=404)
+    response = FileResponse(file_handle, content_type=content_type, as_attachment=True, filename=file.original_file_name)
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Cache-Control'] = "private,no-store"
+    return response
+
 @login_required
 def edit(request, pk):
     file = get_object_or_404(File, pk=pk)
@@ -62,12 +103,12 @@ def edit(request, pk):
         return HttpResponseForbidden("You do not have permission to edit this file.")
     
     if request.method == 'POST':
-        form = FileForm(request.POST, request.FILES, instance=file)
+        form = EditFileForm(request.POST, request.FILES, instance=file)
         if form.is_valid():
             form.save()
             return redirect('detail', pk=pk)
     else:
-        form = FileForm(instance=file)
+        form = EditFileForm(instance=file)
 
     context = {
         'form': form,

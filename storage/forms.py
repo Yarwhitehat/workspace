@@ -5,10 +5,33 @@ from django.contrib.auth.models import User
 class FileForm(forms.ModelForm):
     class Meta:
         model = File
-        fields = ['file', 'is_public', 'is_free_download', 'description']
+        fields = ['file', 'is_public', 'is_free_download', 'description', 'display_file_name']
         widgets = {
             'description': forms.Textarea(attrs={'rows': 3}),
         }
+        labels = { 
+            'file': 'Upload File',
+            'is_public': 'Public',
+            'is_free_download': 'Free Download',
+            'description': 'Description',
+            'display_file_name': 'Display File Name'
+        }
+
+class EditFileForm(forms.ModelForm):
+    class Meta:
+        model = File
+        fields = ['is_public', 'is_free_download', 'description', 'display_file_name']
+        widgets = {
+            'description': forms.Textarea(attrs={'rows': 3}),
+        }
+        labels = { 
+            'is_public': 'Public',
+            'is_free_download': 'Free Download',
+            'description': 'Description',
+            'display_file_name': 'Display File Name'
+        }
+
+
 
 
 class FilePermissionsForm(forms.ModelForm):

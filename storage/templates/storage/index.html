@@ -11,7 +11,7 @@
     {% if files %}
         <ul>
             {% for file in files %}
-                <li><a href="{% url 'detail' pk=file.pk %}">{{ file.original_file_name }}</a></li>
+                <li><a href="{% url 'detail' pk=file.pk %}">{{ file.display_file_name }}</a></li>
             {% endfor %}
         </ul>
     {% else %}

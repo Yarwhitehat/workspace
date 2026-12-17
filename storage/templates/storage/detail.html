@@ -5,7 +5,7 @@
 <h1>Key-Value Detail</h1>
 
 {% if file %}
-    <p><strong>FileName:</strong> {{ file.original_file_name }}</p>
+    <p><strong>FileName:</strong> {{ file.display_file_name }}</p>
     <p><strong>Description:</strong> {{ file.description }}</p>
     <p><strong>Owner:</strong> {{ file.owner.username }}</p>
     <p><strong>Created At:</strong> {{ file.created_at }}</p>
@@ -32,6 +32,9 @@
 {% endif %}
 
 <a href="{% url 'index' %}">Back to Key-Value Store</a>
+<a href="{% url 'view_file' pk=file.pk %}">View File</a>
+<a href="{% url 'download_file' pk=file.pk %}">Download File</a>
+
 
 {% endblock %}
 

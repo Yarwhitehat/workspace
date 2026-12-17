@@ -12,7 +12,7 @@ class File(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     created_at = models.DateTimeField(auto_now_add=True)
     original_file_name = models.CharField(max_length=255)
-
+    display_file_name = models.CharField(max_length=255, blank=True, default='')
 
     def __str__(self):
         return f"{self.file.name}"
