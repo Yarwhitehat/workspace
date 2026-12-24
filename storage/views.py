@@ -7,7 +7,10 @@ from django.db.models import Q, Exists, OuterRef
 from storage.permissions import user_can_delete, user_can_download, user_can_view, user_can_edit
 from django.views.decorators.http import require_POST
 import mimetypes
+from storage.images_utils import detect_image_format, create_thumbnail
 
+MAX_FILES_PER_USER = 5
+MAX_FILES_SIZE_PER_USER = 50 * 1024 * 1024
 
 @login_required
 # Create your views here.
@@ -18,7 +21,8 @@ def index(request):
         has_denied_permissions=Exists(permissions.filter(can_view=False))
 
     ). filter(Q(owner=request.user) | Q(has_permission=True) | (Q(is_public=True) & Q(has_denied_permissions=False))).distinct().order_by('-created_at')
-    
+
+
 
     query = request.GET.get('query','')
     form = FileForm()
@@ -28,12 +32,33 @@ def index(request):
     if request.method == 'POST':
         form = FileForm(request.POST, request.FILES)
         if form.is_valid():
-            file = form.save(commit=False)
-            file.owner = request.user
-            file.original_file_name = request.FILES['file'].name
-            file.display_file_name = request.FILES['file'].name
-            file.save()
-            return redirect('index') 
+            uploaded = request.FILES['file']
+
+            files_count = File.objects.filter(owner=request.user).count()
+            used_storage = sum(File.objects.filter(owner=request.user).values_list('size', flat=True))
+            
+            if files_count > MAX_FILES_PER_USER:
+                form.add_error('file', 'max quantity of files uploaded')
+            elif used_storage + uploaded.size > MAX_FILES_SIZE_PER_USER:
+                form.add_error('file', 'max file size exceeded')
+            else:
+                file_format = detect_image_format(uploaded)
+            
+                file = form.save(commit=False)
+                file.owner = request.user
+                file.original_file_name = uploaded.name
+                if not file.display_file_name:
+                    file.display_file_name = uploaded.name
+                file.size = uploaded.size
+                file.is_image = file_format is not None 
+                file.save()
+                if file.is_image:
+                    create_thumbnail(file)
+                return redirect('index') 
+
+             
+
+
 
     context = {
         'files': files,
@@ -45,6 +70,21 @@ def index(request):
     
     
     return render(request, 'storage/index.html', context)
+
+def thumbnail_file(request, pk):
+    file = get_object_or_404(File, pk=pk)
+    if not user_can_view(request.user, file):
+        return HttpResponseForbidden("You do not have permission to view this file.")
+    if not file.is_image or not file.thumbnail:
+        raise HttpResponse('error', status = 404)
+    try:
+        thumbnail = file.thumbnail.open('rb')
+    except:
+        raise HttpResponse('error', status = 404)
+    response = FileResponse(thumbnail, content_type = 'image/webp')
+    response['X-Content-Type-Options'] = 'nosniff'
+    response['Cache-Control'] = "private,no-store"
+    return response
 
 def detail(request, pk):
     file = get_object_or_404(File, pk=pk)

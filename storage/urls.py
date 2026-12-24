@@ -9,6 +9,7 @@ urlpatterns = [
     path('delete/<int:pk>/', views.delete, name='delete'),
     path('view/<int:pk>/', views.view_file, name='view_file'),
     path('download/<int:pk>/', views.download_file, name='download_file'),
+    path('thumbnail/<int:pk>/', views.thumbnail_file, name='thumbnail_file')
 
     ]
 

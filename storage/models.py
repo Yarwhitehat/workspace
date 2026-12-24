@@ -13,6 +13,11 @@ class File(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     original_file_name = models.CharField(max_length=255)
     display_file_name = models.CharField(max_length=255, blank=True, default='')
+    size = models.PositiveBigIntegerField(default=0)
+    thumbnail = models.ImageField(upload_to='thumbnails/%Y/%m/%d/', blank=True)
+    is_image = models.BooleanField(default=False)
+
+
 
     def __str__(self):
         return f"{self.file.name}"

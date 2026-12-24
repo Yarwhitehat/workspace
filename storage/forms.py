@@ -1,6 +1,11 @@
 from django import forms
 from .models import File, FilePermissions
 from django.contrib.auth.models import User
+import os
+
+FILE_MAX_SIZE = 30 * 1024 * 1024
+ALLOWED_EXTENTIONS = {'.jpg', '.jpeg', '.pdf', '.png', '.webp', '.gif', '.txt', '.zip'}
+
 
 class FileForm(forms.ModelForm):
     class Meta:
@@ -16,6 +21,19 @@ class FileForm(forms.ModelForm):
             'description': 'Description',
             'display_file_name': 'Display File Name'
         }
+    def clean_file(self):
+        file = self.cleaned_data['file']
+        if file.size > FILE_MAX_SIZE:
+            raise forms.ValidationError('too big file')
+        extention = os.path.splitext(file.name)[1]
+        if extention not in ALLOWED_EXTENTIONS:
+            raise forms.ValidationError('error')
+
+        return file
+
+
+
+
 
 class EditFileForm(forms.ModelForm):
     class Meta:
